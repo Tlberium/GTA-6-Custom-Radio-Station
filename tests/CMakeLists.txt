@@ -74,3 +74,12 @@ foreach(check IN LISTS radio_checks)
     endif()
     add_test(NAME ${check} COMMAND gta6cr_${check})
 endforeach()
+
+# Last.fm: listening rules, and the client against a local stand-in (lastfm_mock.py).
+add_executable(gta6cr_lastfm_tests lastfm_test.cpp ../src/lastfm.cpp)
+target_link_libraries(gta6cr_lastfm_tests PRIVATE winhttp bcrypt shell32)
+target_compile_features(gta6cr_lastfm_tests PRIVATE cxx_std_20)
+target_compile_definitions(gta6cr_lastfm_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
+if(MSVC)
+    target_compile_options(gta6cr_lastfm_tests PRIVATE /utf-8)
+endif()
