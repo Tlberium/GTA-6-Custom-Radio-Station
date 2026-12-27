@@ -52,6 +52,23 @@ Add songs or entire folders to `music`. Custom scans subfolders and picks up cha
 - **Remove a song:** Open **Sources → Local Files**, select a song, choose **Remove song** and confirm. The mod moves it to `removed-music` in your [radio folder](#where-your-files-live).
 - **Undo a removal:** Move the song back into `music`. Keep the original album subfolder if you want it, and avoid overwriting a song with the same name. Files deleted in Explorer don't go to `removed-music`.
 
+### Last.fm scrobbling
+
+Custom can add what you listen to to your [Last.fm](https://www.last.fm) profile: local files, YouTube, SoundCloud, Plex, Subsonic and internet radio.
+
+1. Start the game once. The mod creates `lastfm.ini` in your radio folder. Close the game.
+2. [Create a Last.fm API account](https://www.last.fm/api/account/create) (leave the callback URL empty).
+3. Paste the **API key** and **shared secret** into `lastfm.ini`.
+4. Start the game. Your browser opens once: choose **Yes, allow access**.
+
+- A song counts after half its length or 4 minutes, and only if it is longer than 30 seconds. Radio streams, with no length, count after 60 seconds.
+- Only your own listening counts: the car you're in or just left. Muted or paused time doesn't count.
+- Local files need an artist tag.
+- Plays that can't be sent are kept in `lastfm-queue.txt` and sent later.
+- Spotify, Apple Music, TIDAL and Media app are skipped, because they can scrobble by themselves. Set `scrobble_apps=1` to include them.
+- If your Subsonic or Plex server already scrobbles these plays, turn one of the two off.
+- Keep `lastfm.ini` private: it holds your keys.
+
 ### YouTube and YouTube Music
 
 **Videos and playlists must be public or unlisted. Private links won't play.** This applies to the songs inside a playlist too.

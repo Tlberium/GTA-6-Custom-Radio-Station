@@ -48,6 +48,7 @@
 #include "spotify.hpp"
 #include "level.hpp"
 #include "lyrics.hpp"
+#include "lastfm.hpp"
 #include "cover_art.hpp"
 #include "wheel_hold.hpp"
 
@@ -2587,6 +2588,7 @@ const ExtraStation* extra_by_hash(uint32_t h)
     return nullptr;
 }
 fm::Lyrics g_lyrics;
+fm::LastFm g_lastfm;
 fm::CoverArt g_cover;
 // Repeat the song playing now (or stop repeating it): repeat_count more times, 0 = until stopped.
 // how: what asked for it, for the log ("held on the wheel", "shortcut").
@@ -5416,6 +5418,22 @@ void VISE_CALL on_tick(void*, double dt)
     // Publish the tick only once the new play/pause state is visible.
     g_engine.heartbeat();
 
+    // Last.fm: only your own listening (the car you're in or just left), not passing cars or shop radios.
+    if (g_lastfm.enabled()) {
+        fm::RadioEngine& e = cur_engine();
+        const int src = e.station_index();
+        const fm::NowPlaying np = e.now_playing();
+        fm::lfm::Song song;
+        song.len_s = np.len_s;
+        song.pos_s = np.pos_s;
+        song.radio = e.stream_source(src);
+        const bool named = (g_lastfm.wants_apps() || !e.media_source(src)) &&
+                           fm::lfm::name_song(np.title, np.artist, !np.file.empty(), song);
+        const bool audible = (our_live() || g_outside_last) && !g_user_paused && !g_game_paused && !g_ad_hold &&
+                             e.volume() > 0;
+        g_lastfm.tick(named ? &song : nullptr, audible);
+    }
+
     // Keep the car's own radio silent while Custom plays (hotkey mode).
     const auto muteCar = in_vehicle ? veh : g_custom_veh;
     // ... and while a break is looked for (#106): a bit of each item passed by would be heard.
@@ -5686,6 +5704,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     std::vector<int> yt_station;
     g_data_dir = dir;
     g_lyrics.start(&logf, dir);
+    g_lastfm.start(&logf, dir);
     g_cover.start(&logf);
     g_yt_txt_time = file_time(dir + L"\\youtube.txt");
     const auto startup_source_limit = library_slot_limit();
@@ -6106,6 +6125,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
     }
     fm::overlay_stop();
     g_lyrics.stop();
+    g_lastfm.stop();
     g_cover.stop();
     fm::yt_stop();
     fm::plex_stop();

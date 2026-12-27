@@ -1,3 +1,5 @@
+**This fork adds Last.fm scrobbling.** Set it up in `lastfm.ini` (see the README). Install from this ZIP: the standalone installer downloads the original mod, without Last.fm.
+
 GTA6 Custom Radio adds your own **Custom** station to GTA VI's radio wheel (PC, game version 1.0.2.1, VISE).
 Play your own music (MP3, FLAC, WAV, OGG, MP4 / M4A / AAC, WMA), YouTube / YouTube Music playlists, SoundCloud links, your Plex or Subsonic server, Spotify, Apple Music or TIDAL on it.
 
